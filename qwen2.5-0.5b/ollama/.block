@@ -20,7 +20,7 @@
       "protocol": "tcp"
     }
   ],
-  "link": "open-webui/ollama",
+  "link": "chatbot/ollama",
   "rank": 2,
   "health": {}
 }
