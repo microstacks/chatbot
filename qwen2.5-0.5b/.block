@@ -34,7 +34,7 @@
     },
     {
       "key": "OLLAMA_HOST",
-      "value": "0.0.0.0:11434"
+      "value": "http://127.0.0.1:11434"
     },
     {
       "key": "com.microstacks.block.bind",
