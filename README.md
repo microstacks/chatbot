@@ -7,6 +7,14 @@ Change License: MPL-2.0 (see LICENSE). -->
 
 Requires [Microstacks alpha.2](https://github.com/microstacks/shell/releases/tag/v0.1.0-alpha.2) or later.
 
+## Recommended Setup
+
+For a single-user trial, use a Linux host with Docker Swarm, 4 CPU cores,
+8 GB of RAM, and 20 GB of free disk space. The default
+[`qwen2.5:0.5b`](https://ollama.com/library/qwen2.5:0.5b) model runs on the CPU;
+no GPU is required. The first deployment needs internet access to download
+the container images and model.
+
 ## Structure
 
 Router: Traefik.
