@@ -17,7 +17,7 @@ the container images and model.
 
 ## Structure
 
-Router: Traefik.
+Router: Caddy.
 
 ```text
 /                      Open WebUI (component)
