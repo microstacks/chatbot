@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "type": "service",
+  "name": "ollama",
+  "path": "/ollama",
+  "hash": "2f8edd820e72234ab55d09ff7026ece3",
+  "image": {
+    "name": "ollama/ollama",
+    "version": "0.32.5"
+  },
+  "command": [
+    "/bin/ollama"
+  ],
+  "args": [
+    "serve"
+  ],
+  "env": [
+    {
+      "key": "PATH",
+      "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "value": "/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    },
+    {
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,utility"
+    },
+    {
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "all"
+    },
+    {
+      "key": "OLLAMA_HOST",
+      "value": "0.0.0.0:11434"
+    },
+    {
+      "key": "GODEBUG",
+      "value": "tlsmlkem=0"
+    },
+    {
+      "key": "com.microstacks.block.bind",
+      "value": "true"
+    }
+  ],
+  "endpoints": [
+    {
+      "port": 11434,
+      "protocol": "tcp"
+    }
+  ],
+  "labels": {
+    "org.opencontainers.image.version": "24.04"
+  },
+  "mode": "relative",
+  "rank": 2,
+  "health": {
+    "Disabled": true
+  }
+}

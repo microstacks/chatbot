@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "type": "service",
+  "name": "qwen2.5-0.5b",
+  "path": "/qwen2.5-0.5b",
+  "hash": "8fac5bb724eea9b48c4522e2df5267bf",
+  "image": {
+    "name": "ollama/ollama",
+    "version": "0.32.5"
+  },
+  "command": [
+    "ollama"
+  ],
+  "args": [
+    "pull",
+    "qwen2.5:0.5b"
+  ],
+  "env": [
+    {
+      "key": "PATH",
+      "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "value": "/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    },
+    {
+      "key": "NVIDIA_DRIVER_CAPABILITIES",
+      "value": "compute,utility"
+    },
+    {
+      "key": "NVIDIA_VISIBLE_DEVICES",
+      "value": "all"
+    },
+    {
+      "key": "OLLAMA_HOST",
+      "value": "0.0.0.0:11434"
+    },
+    {
+      "key": "com.microstacks.block.bind",
+      "value": "true"
+    },
+    {
+      "key": "com.microstacks.require.endpoint",
+      "value": "127.0.0.1:11434"
+    }
+  ],
+  "labels": {
+    "com.microstacks.restart.policy": "none",
+    "org.opencontainers.image.version": "24.04"
+  },
+  "mode": "relative",
+  "rank": 2,
+  "health": {
+    "Disabled": true
+  }
+}

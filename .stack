@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "type": "gateway",
+  "image": {
+    "name": "traefik",
+    "version": "v3.4"
+  },
+  "command": [
+    "/entrypoint.sh"
+  ],
+  "args": [
+    "--providers.docker=true"
+  ],
+  "env": [
+    {
+      "key": "PATH",
+      "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "key": "com.microstacks.block.bind",
+      "value": "true"
+    }
+  ],
+  "endpoints": [
+    {
+      "port": 80,
+      "protocol": "tcp"
+    }
+  ],
+  "labels": {
+    "org.opencontainers.image.description": "A modern reverse-proxy",
+    "org.opencontainers.image.documentation": "https://docs.traefik.io",
+    "org.opencontainers.image.source": "https://github.com/traefik/traefik",
+    "org.opencontainers.image.title": "Traefik",
+    "org.opencontainers.image.url": "https://traefik.io",
+    "org.opencontainers.image.vendor": "Traefik Labs",
+    "org.opencontainers.image.version": "v3.4.5"
+  },
+  "containerLabels": {
+    "traefik.http.routers.default.rule": "PathPrefix(`/`)",
+    "traefik.http.services.default.loadbalancer.server.url": "http://127.0.0.1:80"
+  },
+  "mode": "relative",
+  "health": {
+    "Disabled": true
+  }
+}

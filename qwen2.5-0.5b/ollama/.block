@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "type": "service",
+  "name": "ollama",
+  "path": "/qwen2.5-0.5b/ollama",
+  "hash": "e4c5349b1b0978c1bda8964c354c9854",
+  "image": {
+    "name": "ollama/ollama",
+    "version": "0.32.5"
+  },
+  "env": [
+    {
+      "key": "com.microstacks.block.bind",
+      "value": "true"
+    }
+  ],
+  "endpoints": [
+    {
+      "port": 11434,
+      "protocol": "tcp"
+    }
+  ],
+  "link": "open-webui/ollama",
+  "rank": 2,
+  "health": {}
+}

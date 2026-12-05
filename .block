@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "type": "component",
+  "name": "ghcr.io/open-webui/open-webui",
+  "path": "/",
+  "hash": "5cc245f7a9e143dec2cab870fa8fac5d",
+  "image": {
+    "name": "ghcr.io/open-webui/open-webui",
+    "version": "v0.6.25"
+  },
+  "args": [
+    "bash",
+    "start.sh"
+  ],
+  "env": [
+    {
+      "key": "PATH",
+      "value": "/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    },
+    {
+      "key": "LANG",
+      "value": "C.UTF-8"
+    },
+    {
+      "key": "GPG_KEY",
+      "value": "A035C8C19219BA821ECEA86B64E628F8D684696D"
+    },
+    {
+      "key": "PYTHON_VERSION",
+      "value": "3.11.13"
+    },
+    {
+      "key": "PYTHON_SHA256",
+      "value": "8fb5f9fbc7609fa822cb31549884575db7fd9657cbffb89510b5d7975963a83a"
+    },
+    {
+      "key": "ENV",
+      "value": "prod"
+    },
+    {
+      "key": "PORT",
+      "value": "8080"
+    },
+    {
+      "key": "USE_OLLAMA_DOCKER",
+      "value": "false"
+    },
+    {
+      "key": "USE_CUDA_DOCKER",
+      "value": "false"
+    },
+    {
+      "key": "USE_CUDA_DOCKER_VER",
+      "value": "cu128"
+    },
+    {
+      "key": "USE_EMBEDDING_MODEL_DOCKER",
+      "value": "sentence-transformers/all-MiniLM-L6-v2"
+    },
+    {
+      "key": "USE_RERANKING_MODEL_DOCKER",
+      "value": ""
+    },
+    {
+      "key": "OLLAMA_BASE_URL",
+      "value": "http://127.0.0.1:11434"
+    },
+    {
+      "key": "OPENAI_API_BASE_URL",
+      "value": ""
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "value": ""
+    },
+    {
+      "key": "WEBUI_SECRET_KEY",
+      "value": ""
+    },
+    {
+      "key": "SCARF_NO_ANALYTICS",
+      "value": "true"
+    },
+    {
+      "key": "DO_NOT_TRACK",
+      "value": "true"
+    },
+    {
+      "key": "ANONYMIZED_TELEMETRY",
+      "value": "false"
+    },
+    {
+      "key": "WHISPER_MODEL",
+      "value": "base"
+    },
+    {
+      "key": "WHISPER_MODEL_DIR",
+      "value": "/app/backend/data/cache/whisper/models"
+    },
+    {
+      "key": "RAG_EMBEDDING_MODEL",
+      "value": "qwen2.5:0.5b"
+    },
+    {
+      "key": "RAG_RERANKING_MODEL",
+      "value": ""
+    },
+    {
+      "key": "SENTENCE_TRANSFORMERS_HOME",
+      "value": "/app/backend/data/cache/embedding/models"
+    },
+    {
+      "key": "TIKTOKEN_ENCODING_NAME",
+      "value": "cl100k_base"
+    },
+    {
+      "key": "TIKTOKEN_CACHE_DIR",
+      "value": "/app/backend/data/cache/tiktoken"
+    },
+    {
+      "key": "HF_HOME",
+      "value": "/app/backend/data/cache/embedding/models"
+    },
+    {
+      "key": "HOME",
+      "value": "/root"
+    },
+    {
+      "key": "WEBUI_BUILD_VERSION",
+      "value": "1db8dec4f52fc0fa8f8f7bfbb8ea5bde41fee17d"
+    },
+    {
+      "key": "DOCKER",
+      "value": "true"
+    },
+    {
+      "key": "RAG_EMBEDDING_ENGINE",
+      "value": "ollama"
+    },
+    {
+      "key": "com.microstacks.block.bind",
+      "value": "true"
+    }
+  ],
+  "endpoints": [
+    {
+      "port": 8080,
+      "protocol": "tcp",
+      "virtual": 80
+    }
+  ],
+  "labels": {
+    "org.opencontainers.image.created": "2025-08-22T13:23:15.067Z",
+    "org.opencontainers.image.description": "User-friendly AI Interface (Supports Ollama, OpenAI API, ...)",
+    "org.opencontainers.image.licenses": "NOASSERTION",
+    "org.opencontainers.image.revision": "1db8dec4f52fc0fa8f8f7bfbb8ea5bde41fee17d",
+    "org.opencontainers.image.source": "https://github.com/open-webui/open-webui",
+    "org.opencontainers.image.title": "open-webui",
+    "org.opencontainers.image.url": "https://github.com/open-webui/open-webui",
+    "org.opencontainers.image.version": "0.6.25"
+  },
+  "mode": "relative",
+  "rank": 1,
+  "health": {
+    "Disabled": true
+  }
+}
