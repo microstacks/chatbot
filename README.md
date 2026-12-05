@@ -5,24 +5,23 @@ Change License: MPL-2.0 (see LICENSE). -->
 
 # Open WebUI and Ollama
 
-Open WebUI connects to Ollama at `127.0.0.1:11434`. A one-shot vector pulls `qwen2.5:0.5b`.
+Requires [Microstacks alpha.2](https://github.com/microstacks/shell/releases/tag/v0.1.0-alpha.2) or later.
 
-This repository is a [Microstacks Block Stack](https://github.com/microstacks/stack).
-Use a [Shell](https://github.com/microstacks/shell) build with GitHub deployment
-support; the published alpha.1 binary does not include it.
+## Structure
+
+Router: Traefik.
+
+```text
+/                      Open WebUI (component)
+|-- ollama             Ollama (service)
+`-- qwen2.5-0.5b       Model download (one-shot service)
+    `-- ollama         -> /ollama
+```
 
 ## Deploy
 
 ```sh
-stack deploy --stage github.com/microstacks/open-webui
-stack snap -r open-webui.microstacks.local
-stack ps -r open-webui.microstacks.local
+stack deploy github.com/microstacks/open-webui
 ```
 
-Visit [open-webui.microstacks.local](http://open-webui.microstacks.local/). The first run downloads a model in addition to the container images. Wait for the pull to finish before selecting the model.
-
-## Clean Up
-
-```sh
-stack kill -r open-webui.microstacks.local
-```
+Open [Open WebUI](http://open-webui.microstacks.local/) after Ollama finishes downloading `qwen2.5:0.5b`.
