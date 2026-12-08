@@ -5,8 +5,7 @@
   "path": "/ollama",
   "hash": "2f8edd820e72234ab55d09ff7026ece3",
   "image": {
-    "name": "ollama/ollama",
-    "version": "0.32.5"
+    "name": "microstacks/ollama-qwen@sha256:e52dccda618b68a00fc0212fdd108d38ed321e9cc53af09f8903bd4590eff381"
   },
   "command": [
     "/bin/ollama"
