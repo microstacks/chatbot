@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -29,10 +30,11 @@ const (
 )
 
 type backend struct {
-	endpoint *url.URL
-	finished chan struct{}
-	err      error
-	stop     func()
+	endpoint    *url.URL
+	finished    chan struct{}
+	err         error
+	stop        func()
+	accelerator atomic.Bool
 }
 
 type selector struct {
@@ -46,18 +48,19 @@ type selector struct {
 
 func startOllama(ctx context.Context) (*backend, error) {
 	ctx, cancel := context.WithCancel(ctx)
+	service := &backend{
+		endpoint: &url.URL{Scheme: "http", Host: localHost},
+		finished: make(chan struct{}),
+	}
 	cmd := exec.CommandContext(ctx, "/bin/ollama", "serve")
 	cmd.Env = append(os.Environ(), "OLLAMA_HOST="+localHost, "OLLAMA_NO_CLOUD=1")
-	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = io.MultiWriter(os.Stderr, &acceleratorLog{found: &service.accelerator})
 	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
 	cmd.WaitDelay = 5 * time.Second
 	if err := cmd.Start(); err != nil {
 		cancel()
 		return nil, err
-	}
-	service := &backend{
-		endpoint: &url.URL{Scheme: "http", Host: localHost},
-		finished: make(chan struct{}),
 	}
 	service.stop = func() {
 		cancel()
@@ -78,7 +81,7 @@ func (s selector) choose(ctx context.Context) (*backend, error) {
 			probe, cancel := context.WithTimeout(ctx, s.timeout)
 			err = ready(probe, s.client, local, s.model)
 			if err == nil && s.mode == "auto" {
-				err = checkAcceleration(probe, s.client, local.endpoint, s.model)
+				err = checkAcceleration(probe, s.client, local, s.model)
 			}
 			cancel()
 			if err == nil {
@@ -146,7 +149,11 @@ func ready(ctx context.Context, client *http.Client, service *backend, model str
 	return nil
 }
 
-func checkAcceleration(ctx context.Context, client *http.Client, endpoint *url.URL, model string) error {
+func checkAcceleration(ctx context.Context, client *http.Client, local *backend, model string) error {
+	// Ollama can include CPU-backed AMX buffers in size_vram.
+	if !local.accelerator.Load() {
+		return errors.New("Ollama did not detect a non-CPU accelerator")
+	}
 	var status struct {
 		Models []struct {
 			Name     string `json:"name"`
@@ -154,7 +161,7 @@ func checkAcceleration(ctx context.Context, client *http.Client, endpoint *url.U
 			SizeVRAM uint64 `json:"size_vram"`
 		} `json:"models"`
 	}
-	if err := call(ctx, client, endpoint, "/api/ps", nil, &status); err != nil {
+	if err := call(ctx, client, local.endpoint, "/api/ps", nil, &status); err != nil {
 		return fmt.Errorf("check accelerator use: %w", err)
 	}
 	for _, loaded := range status.Models {

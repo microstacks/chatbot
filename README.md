@@ -37,8 +37,9 @@ command to listen on all IPv4 interfaces; open the host's IP in the browser.
 ## Where Ollama Runs
 
 Open WebUI always uses `http://127.0.0.1:11434`. The Ollama block first checks
-whether its container can load the model into accelerator memory. If it
-cannot, it uses the edge backend at `http://host.edge.microstacks.local:11434`.
+whether Ollama detects a non-CPU accelerator and loads the model into its
+memory. Otherwise, it uses the edge backend at
+`http://host.edge.microstacks.local:11434`.
 The block starts listening only after its chosen backend loads the model.
 
 Configure accelerator access on the node and place the same Ollama block on

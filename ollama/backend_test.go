@@ -15,6 +15,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -62,14 +63,17 @@ func TestBackendSelection(t *testing.T) {
 		name      string
 		mode      string
 		vram      int
+		device    bool
 		edgeModel bool
 		want      string
 	}{
-		{"accelerated local", "auto", 1024, true, "local"},
-		{"CPU falls back to edge", "auto", 0, true, "edge"},
-		{"explicit local allows CPU", "local", 0, false, "local"},
-		{"explicit edge skips local", "edge", 1024, true, "edge"},
-		{"edge missing configured model", "auto", 0, false, ""},
+		{"accelerated local", "auto", 1024, true, true, "local"},
+		{"CPU falls back to edge", "auto", 0, false, true, "edge"},
+		{"CPU AMX buffer is not accelerator memory", "auto", 1024, false, true, "edge"},
+		{"detected device without offload falls back", "auto", 0, true, true, "edge"},
+		{"explicit local allows CPU", "local", 0, false, false, "local"},
+		{"explicit edge skips local", "edge", 1024, true, true, "edge"},
+		{"edge missing configured model", "auto", 0, false, false, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			local := ollamaAPI(t, tc.vram, true)
@@ -79,7 +83,9 @@ func TestBackendSelection(t *testing.T) {
 				mode: tc.mode, model: defaultModel, edge: edge, timeout: 3 * time.Second, client: http.DefaultClient,
 				local: func(context.Context) (*backend, error) {
 					started = true
-					return &backend{endpoint: local, stop: func() { stopped = true }}, nil
+					service := &backend{endpoint: local, stop: func() { stopped = true }}
+					service.accelerator.Store(tc.device)
+					return service, nil
 				},
 			}).choose(context.Background())
 			if started != (tc.mode != "edge") || stopped != (started && tc.want != "local") {
@@ -104,6 +110,30 @@ func TestBackendSelection(t *testing.T) {
 				t.Fatalf("selected %s, want %s", selected.endpoint, want)
 			}
 		})
+	}
+}
+
+func TestDiscoveryLogRequiresANonCPUDevice(t *testing.T) {
+	var found atomic.Bool
+	w := &acceleratorLog{found: &found}
+	for _, chunk := range []string{
+		"time=2026-12-23T12:15:21Z level=INFO source=types.go:50 msg=\"inference compute\" id=cpu library=cpu\n",
+		"load_tensors:          AMX model buffer size =   225.48 MiB\n",
+		"time=2026-12-23T12:15:21Z level=INFO msg=\"irrelevant\" library=CUDA\n",
+		strings.Repeat("x", 5000),
+		"time=2026-12-23T12:15:21Z level=INFO msg=\"inference compute\" id=GPU0 library=CUDA\n",
+	} {
+		if n, err := w.Write([]byte(chunk)); n != len(chunk) || err != nil {
+			t.Fatalf("unexpected write result: %d, %v", n, err)
+		}
+	}
+	if found.Load() {
+		t.Fatal("CPU inference logs were treated as hardware acceleration")
+	}
+	_, _ = w.Write([]byte("time=2026-12-23T12:15:21Z level=INFO source=types.go:30 msg=\"inference "))
+	_, _ = w.Write([]byte("compute\" id=\"GPU 0\" library=Vulkan name=\"GPU 0\"\n"))
+	if !found.Load() {
+		t.Fatal("did not detect the device across two writes")
 	}
 }
 

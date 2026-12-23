@@ -45,7 +45,7 @@ until docker exec "$client" ollama list 2>/dev/null |
 	sleep 1
 done
 logs=$(docker logs "$client" 2>&1)
-printf '%s\n' "$logs" | grep -Fq 'Ollama did not report accelerator memory'
+printf '%s\n' "$logs" | grep -Fq 'Ollama did not detect a non-CPU accelerator'
 printf '%s\n' "$logs" | grep -Fq 'Ollama backend: edge http://host.edge.microstacks.local:11434'
 reply=$(docker exec "$client" timeout 120 ollama run \
 	qwen2.5:0.5b 'Reply with one word: ready.' 2>/dev/null)
