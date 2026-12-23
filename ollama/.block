@@ -5,34 +5,16 @@
   "path": "/ollama",
   "hash": "2f8edd820e72234ab55d09ff7026ece3",
   "image": {
-    "name": "microstacks/ollama-qwen@sha256:e52dccda618b68a00fc0212fdd108d38ed321e9cc53af09f8903bd4590eff381"
+    "name": "microstacks/ollama-qwen",
+    "version": "edge-v1"
   },
   "command": [
-    "/bin/ollama"
-  ],
-  "args": [
-    "serve"
+    "/usr/local/bin/ollama-backend"
   ],
   "env": [
     {
       "key": "PATH",
       "value": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    },
-    {
-      "key": "LD_LIBRARY_PATH",
-      "value": "/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
-    },
-    {
-      "key": "NVIDIA_DRIVER_CAPABILITIES",
-      "value": "compute,utility"
-    },
-    {
-      "key": "NVIDIA_VISIBLE_DEVICES",
-      "value": "all"
-    },
-    {
-      "key": "OLLAMA_HOST",
-      "value": "0.0.0.0:11434"
     },
     {
       "key": "GODEBUG",

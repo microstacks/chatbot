@@ -1,0 +1,35 @@
+# Copyright 2026 Infranet Technologies, PBC
+# Author: Ashish Thakwani
+# SPDX-License-Identifier: BUSL-1.1
+# Change Date: Four years after first public distribution of this version under BUSL-1.1.
+# Change License: MPL-2.0 (see LICENSE).
+
+name: CI
+
+on:
+  push:
+    branches: [main, codex/ollama-edge]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: ollama/go.mod
+          cache: false
+      - name: Test the backend selector
+        run: go test -race ./...
+        working-directory: ollama
+      - name: Build the Ollama image
+        run: docker build -t ollama-qwen:ci .
+      - name: Generate with no network
+        run: sh tests/offline.sh ollama-qwen:ci
+      - name: Generate through a simulated edge
+        run: sh tests/edge.sh ollama-qwen:ci

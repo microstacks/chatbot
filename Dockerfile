@@ -5,6 +5,13 @@
 # Change Date: Four years after first public distribution of this version under BUSL-1.1.
 # Change License: MPL-2.0 (see LICENSE).
 
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS backend
+ARG TARGETOS
+ARG TARGETARCH
+WORKDIR /src
+COPY ollama/go.mod ollama/*.go ./
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -o /ollama-backend .
+
 # Ollama's manifest and blobs are architecture-independent.
 FROM scratch AS qwen
 ADD --chmod=0644 --checksum=sha256:a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67 https://registry.ollama.ai/v2/library/qwen2.5/manifests/0.5b /models/manifests/registry.ollama.ai/library/qwen2.5/0.5b
@@ -17,5 +24,11 @@ ADD --chmod=0644 --checksum=sha256:832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f
 FROM ollama/ollama:0.32.5@sha256:4dea9fb511947e24a84237bb636b0203abcb2ff0d3fbc7b4ff865deb91362131
 LABEL org.opencontainers.image.source="https://github.com/microstacks/chatbot"
 ENV OLLAMA_MODELS=/opt/ollama/models
+# The node grants devices; do not inherit the base image's request for all GPUs.
+ENV NVIDIA_VISIBLE_DEVICES=""
 COPY --link --from=qwen /models/ /opt/ollama/models/
 COPY --link --from=qwen /models/blobs/sha256-832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e /usr/share/licenses/qwen2.5-0.5b/LICENSE
+COPY --from=backend /ollama-backend /usr/local/bin/ollama-backend
+EXPOSE 11434/tcp
+ENTRYPOINT ["/usr/local/bin/ollama-backend"]
+CMD []

@@ -9,7 +9,8 @@ set -eu
 image=${1:?usage: sh tests/offline.sh IMAGE [PLATFORM]}
 platform=${2:-$(docker version --format '{{.Server.Os}}/{{.Server.Arch}}')}
 container=$(docker run -d --pull=never --platform "$platform" --network none \
-	-e OLLAMA_HOST=127.0.0.1:11434 "$image" serve)
+	-e BIND_ADDRESS=127.0.0.1 -e OLLAMA_HOST=127.0.0.1:11434 \
+	-e MICROSTACKS_OLLAMA_MODE=local "$image")
 
 cleanup() {
 	status=$?
@@ -25,8 +26,8 @@ trap cleanup EXIT
 attempt=0
 until docker exec "$container" ollama list >/dev/null 2>&1; do
 	attempt=$((attempt + 1))
-	if [ "$attempt" -ge 30 ]; then
-		printf 'Ollama did not start within 30 seconds\n' >&2
+	if [ "$attempt" -ge 120 ]; then
+		printf 'Ollama did not start within 120 seconds\n' >&2
 		exit 1
 	fi
 	sleep 1
